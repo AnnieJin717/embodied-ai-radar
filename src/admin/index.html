@@ -27,7 +27,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere}a{color:black}.notice{min-height
 <label><span data-i="报道时间|Publication date"></span><input id="published" type="date"></label>
 <button id="fetchArticle" data-i="预览链接正文（无需模型）|Preview article text (no AI required)"></button><details><summary data-i="正文预览 / 手工补录（可选）|View or paste article text (optional)"></summary><textarea id="body"></textarea></details>
 <div class="controls"><button id="run" data-i="开始抽取|Extract"></button><button id="rules" data-i="规则预览|Preview rule-based extraction"></button></div>
-<label><span data-i="按报道日期筛选已收录的 36 氪新闻（北京时间）|Filter saved 36Kr articles by publication date (Beijing time)"></span><input type="date" id="feedDate"></label><button id="rss" data-i="更新 36 氪新闻|Refresh 36Kr feed"></button><div id="candidates"></div>
+<label><span data-i="按报道日期筛选已收录的 36 氪新闻（北京时间）|Filter saved 36Kr articles by publication date (Beijing time)"></span><select id="feedDate"></select></label><button id="rss" data-i="更新 36 氪新闻|Refresh 36Kr feed"></button><div id="candidates"></div>
 </section><section><h2 data-i="抽取结果|Extraction results"></h2><div id="result"></div></section></div>
 <section id="companyView" hidden><h2 data-i="公司库|Companies"></h2><input id="search" type="search">
 <details><summary data-i="选择公司列表显示字段|Choose company columns"></summary><div id="columns" class="controls"></div></details><div id="filters" class="controls filters"></div><div id="companyList" class="table"></div><div id="detail"></div></section>
@@ -343,16 +343,33 @@ function extractCurrent(){
 }
 $("run").onclick=extractCurrent;
 $("rules").onclick=()=>work($("rules"),async()=>{feedResults=null;latest=await api("rules",payload());renderResult();});
+function feedDay(value){
+  const instant=Date.parse(value);
+  return Number.isFinite(instant)?new Date(instant+8*3600000).toISOString().slice(0,10):"";
+}
 function renderCandidates(){
   const root=$("candidates");root.replaceChildren();const selected=[];
-  const day=$("feedDate").value;
-  const localDay=value=>value&&Number.isFinite(Date.parse(value))?new Date(Date.parse(value)+8*3600000).toISOString().slice(0,10):"";
-  const visible=candidates.filter(row=>!day||localDay(row.published_at)===day).sort((a,b)=>(b.published_at||"").localeCompare(a.published_at||""));
-  if(day&&!visible.length)el("p",L("该日暂无已收录的相关新闻。","No saved articles for this date."),root);
+  const dateFilter=$("feedDate"), previous=dateFilter.value;
+  const dates=new Map();
+  for(const row of candidates){
+    const day=feedDay(row.published_at);
+    dates.set(day,(dates.get(day)||0)+1);
+  }
+  dateFilter.replaceChildren();
+  el("option",L("全部已收录新闻","All saved articles"),dateFilter).value="";
+  for(const day of [...dates.keys()].filter(Boolean).sort().reverse()){
+    el("option",day+" · "+dates.get(day),dateFilter).value=day;
+  }
+  if(dates.has(""))el("option",L("报道日期未知","Unknown publication date")+" · "+dates.get(""),dateFilter).value="unknown";
+  if([...dateFilter.options].some(option=>option.value===previous))dateFilter.value=previous;
+  const day=dateFilter.value;
+  const visible=candidates.filter(row=>!day||(feedDay(row.published_at)||"unknown")===day)
+    .sort((a,b)=>(Date.parse(b.published_at)||0)-(Date.parse(a.published_at)||0));
+  if(!visible.length)el("p",L("暂无收录。点击「更新 36 氪新闻」读取近期订阅。","No saved articles. Refresh the 36Kr feed to load recent articles."),root);
   for(const row of visible){
     const label=el("label",null,root),check=el("input",null,label);check.type="checkbox";selected.push([check,row]);
     el("span"," "+row.title+" · "+(row.published_at||"")+" · "+(row.topic_focus==="primary"?L("主要报道对象","Main subject"):row.topic_focus==="mention"?L("文中提及","Mentioned in article"):(row.topic_focus||"")),label);
-    btn(root,L("选用","Use"),()=>{$("url").value=row.url;$("published").value=(row.published_at||"").slice(0,10);$("body").value="";});
+    btn(root,L("选用","Use"),()=>{$("url").value=row.url;$("published").value=feedDay(row.published_at);$("body").value="";});
   }
   if(visible.length){
     const batch=el("button",L("抽取已选","Extract selected"),root);
