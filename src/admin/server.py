@@ -18,6 +18,7 @@ from src.admin import store, workflow
 from src.admin.export import snapshot
 from src.admin.config import load_project_config, configuration_status
 from src.news_36kr import FetchError, http_get, parse_feed, read_feed
+from src.news_36kr_archive import read_day
 
 PAGE = Path(__file__).with_name("index.html")
 LOGIN_PAGE = Path(__file__).with_name("login.html")
@@ -299,12 +300,16 @@ def handler_for(path, password, *, extract=workflow.extract, fetch=workflow.fetc
                     raise ValueError("No readable article body. Try another URL or paste the article text.")
                 return {"text": text, "url": url, "published_at": published, "characters": len(text)}
             if route == "/api/feed":
-                body, _ = read_feed({"feed": {}}, http_get)
-                rows, _ = parse_feed(body)
+                day = request.get("date")
+                if day:
+                    rows, failures = read_day(day)
+                else:
+                    body, _ = read_feed({"feed": {}}, http_get)
+                    rows, _ = parse_feed(body)
                 with store.database(path) as db:
                     db.executemany("INSERT INTO candidates VALUES (?,?) ON CONFLICT(url) DO UPDATE SET payload=excluded.payload",
                                    [(row["url"], store.encode(row)) for row in rows])
-                return rows
+                return {"count": len(rows), "failures": failures} if day else rows
             if route == "/api/rules":
                 text, url, _ = read_article(request)
                 return {"rule_events": workflow.extract_events(
