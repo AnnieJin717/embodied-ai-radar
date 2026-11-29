@@ -71,12 +71,12 @@ def plain(value):
     return " ".join("".join(parser.parts).split())
 
 
-def http_get(url, headers, *, limit, sleep=time.sleep):
+def http_get(url, headers, *, limit, sleep=time.sleep, timeout=8, retries=1):
     opener = build_opener(NoRedirect())
-    for attempt in range(2):
+    for attempt in range(retries + 1):
         try:
             request = Request(url, headers={"User-Agent": AGENT, **headers})
-            with opener.open(request, timeout=8) as response:
+            with opener.open(request, timeout=timeout) as response:
                 body = response.read(limit + 1)
                 if len(body) > limit:
                     raise FetchError(f"{url} 超过响应大小上限")
@@ -89,10 +89,10 @@ def http_get(url, headers, *, limit, sleep=time.sleep):
                     delay = exc.headers.get("Retry-After")
                     hint = f"（Retry-After: {delay}）" if delay else ""
                     raise FetchError(f"{url} 返回 HTTP {exc.code}{hint}，请稍后再运行。") from exc
-                if exc.code not in TRANSIENT or attempt:
+                if exc.code not in TRANSIENT or attempt >= retries:
                     raise FetchError(f"{url} 返回 HTTP {exc.code}。") from exc
         except (TimeoutError, OSError, URLError) as exc:
-            if attempt:
+            if attempt >= retries:
                 raise FetchError(f"{url} 请求失败：{exc}") from exc
         sleep(1)
     raise AssertionError("unreachable")

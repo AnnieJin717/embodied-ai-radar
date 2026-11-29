@@ -16,28 +16,128 @@ th{background:black;color:white}.table{overflow:auto}.partial{background:#fff3cd
 .controls{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.filters select{min-width:115px;max-width:175px}
 pre{white-space:pre-wrap;overflow-wrap:anywhere}a{color:black}.notice{min-height:24px;white-space:pre-wrap}
 [hidden]{display:none!important}@media(max-width:760px){.grid{grid-template-columns:1fr}}
+
+:root{--navy:#06163b;--ink:#111827;--surface:#f4f7f9;--border:#cbd5e1;--muted:#64748b}
+body{color:var(--ink);font-family:Inter,"Microsoft YaHei",Arial,sans-serif}
+header,footer{background:var(--navy);color:white;border:0;padding-inline:clamp(20px,3vw,42px)}
+header{min-height:82px;display:grid;grid-template-columns:1fr auto 1fr;gap:20px}
+header strong{font-size:21px;font-weight:800;margin:0}
+header nav{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+header button{background:transparent;color:white;border:0;border-radius:7px;padding:12px 20px}
+header button:hover,header button[aria-current=true]{background:#172b50}
+#language{justify-self:end;padding-inline:9px}
+main{max-width:none;padding:10px 0 12px;min-height:calc(100vh - 130px)}
+main>.settings{margin:0 clamp(20px,3.35vw,48px);font-size:12px;color:var(--muted)}
+.settings:not([open]){position:absolute;right:0;top:89px;z-index:1}
+main>.settings[open]{margin-block:8px}
+.settings summary{cursor:pointer}
+#configCheck{border-color:var(--border)}
+main>section{margin:16px clamp(20px,3.35vw,48px);border-color:var(--border)}
+.grid{grid-template-columns:minmax(0,36.1fr) minmax(0,63.9fr);gap:0}
+.grid>section{border:0;margin:0}
+.input-panel{position:relative;padding:26px clamp(20px,2.5vw,36px) 24px clamp(20px,3.35vw,48px)}
+#urlDivider{position:absolute;left:0;top:0}
+.input-panel h1{font-size:34px;line-height:1.25;margin:0 0 16px;font-weight:800}
+.input-modes{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:10px;margin-bottom:18px}
+.input-modes button{min-height:30px;border:0;border-radius:18px;background:var(--surface);font-size:12px;padding:5px;font-weight:600}
+.input-modes button[aria-pressed=true],.input-modes button:hover{background:var(--navy);color:white}
+.input-panel textarea,.input-panel input:not([type=checkbox]){display:block;margin-top:5px}
+.input-panel input:not([type=checkbox]),.input-panel textarea{border-color:var(--border);border-radius:5px}
+#pastedBody{min-height:280px}
+.input-panel details{margin-top:12px}
+#candidates{margin-top:14px}
+.feed-article{display:flex;align-items:center;gap:12px;border:1px solid var(--border);padding:8px;min-height:64px;margin:0;background:white}
+.feed-article input{width:22px;height:22px;flex:none;accent-color:var(--navy)}
+.feed-article span{min-width:0;overflow-wrap:anywhere}
+.feed-article small{display:block;margin-top:3px;color:var(--muted)}
+.use-article{font-size:12px;margin:3px 0 12px;min-height:auto!important;padding:3px 8px!important}
+.feed-run{width:100%}
+.result-panel{background:var(--surface);padding:36px clamp(18px,3.2vw,46px) 24px clamp(18px,2.65vw,38px);min-height:calc(100vh - 140px)}
+.result-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.result-heading h2{font-size:20px;font-weight:500;margin:0}
+#keepAll{border-radius:18px;border-color:var(--navy);min-height:30px;font-size:12px}
+.grid button:not([data-input]){border:1px solid var(--border);border-radius:8px;min-height:40px;padding:7px 12px;font-weight:600}
+.grid button.primary,.grid article .controls button:first-child{background:var(--navy);color:white;border-color:var(--navy)}
+.grid article .controls{justify-content:flex-end}
+#result article,#result>section{border-color:var(--border);background:white}
+#result>section:has(article){padding:0;background:transparent;border:0}
+#result article{padding:0}
+#result article h2{margin:0;padding:12px 16px;background:var(--surface);border-top:1px solid var(--navy);border-bottom:1px solid var(--border)}
+#result article>label,#result article>.controls,#result article>a{margin:8px 12px}
+#result article td,#result article th{border-color:var(--border)}
+#result article th{background:var(--surface);color:var(--ink)}
+#result article td input:not([type=checkbox]){border-color:var(--border);padding:4px}
+.empty-result{color:var(--muted)}
+footer{position:sticky;bottom:0;z-index:2;padding-block:10px;font-size:12px}
+footer a{color:white;margin-left:auto}
+footer .notice{min-height:0}
+footer .notice:empty{display:none}
+@media(max-width:920px){header{grid-template-columns:1fr auto}header nav{grid-row:2;grid-column:1/-1;justify-content:flex-start}header button{padding:8px}.settings:not([open]){position:static}}
+@media(max-width:760px){.grid{grid-template-columns:1fr}.result-panel{min-height:280px}}
+
+.filter-line{display:grid;grid-template-columns:minmax(95px,130px) 1fr;gap:8px;align-items:start;margin:8px 0}
+.filter-chips{display:flex;flex-wrap:wrap;gap:6px}
+.filter-chips button,.filter-more{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:5px 10px}
+.filter-chips button[aria-pressed=true]{background:var(--navy);color:white}
+.filter-chips button:disabled{cursor:default}
+.company-controls{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.diff-added{background:#e7f5ed}.diff-removed{background:#fff3cd}.diff-changed{background:#eaf0fb}
+.diff-tag{padding:2px 6px;border-radius:4px;margin-inline:6px;font-weight:600;color:var(--ink)}
+#scheduleView input:not([type=checkbox]){display:inline-block;width:auto}
 </style>
-<header><strong data-i="具身项目雷达 · 管理员|Embodied AI Radar · Admin"></strong>
+<header><strong>EMBODIED Radar · Admin</strong><nav aria-label="Admin">
 <button id="extractTab" data-i="抽取|Extraction"></button><button id="companiesTab" data-i="公司库|Companies"></button>
-<button id="queueTab" data-i="待复核|Review queue"></button><button id="pubTab" data-i="发布管理|Publishing"></button><button id="language">English</button></header>
-<main><section id="configCheck"><strong data-i="模型配置检查 · 实际链路验证版 11/27|Model configuration">模型配置检查 · 实际链路验证版 11/27</strong><p id="configSummary" data-i="正在检查配置文件…|Checking configuration…">正在检查配置文件…</p><button id="refreshConfig" type="button" data-i="重新检查配置|Check configuration again">重新检查配置</button></section><details open><summary data-i="使用说明 / Scope &amp; workflow|Coverage and extraction workflow">使用说明 / Scope &amp; workflow</summary><p data-i="预置 60 家具身智能公司。公司库支持展示创始人、团队、融资、产品等字段；点开公司可编辑并查看 Excel 单元格来源。缺失值不编造。|The directory starts with 60 embodied AI companies. Open a company to review its founders, team, funding and products, edit its profile or trace a field to its source spreadsheet cell. Information absent from the source is left blank.">预置 60 家具身智能公司。公司库支持展示创始人、团队、融资、产品等字段；点开公司可编辑并查看 Excel 单元格来源。缺失值不编造。</p><p data-i="直接输入公开新闻链接即可抽取，无需粘贴 200 字正文。优先读取网页，失败后尝试阅读服务。36 氪支持 RSS；其他公开新闻取决于登录与反爬限制。获取失败时可手工补录。|Paste a public article URL. The system retrieves the page directly and then tries a reader service if needed. The 36Kr feed supports RSS. Other public sites may restrict access. You can also paste the article text.">直接输入公开新闻链接即可抽取，无需粘贴 200 字正文。优先读取网页，失败后尝试阅读服务。36 氪支持 RSS；其他公开新闻取决于登录与反爬限制。获取失败时可手工补录。</p><p data-i="应用：获取正文 → LLM：主体识别（1 次）→ LLM：逐公司抽取（N 次，最多 6 家）→ 规则：原文证据与标签校验 → 人工审核 → SQLite → 用户只读接口 / 快照。|In the default fast mode, a single model call identifies the companies and extracts fields and events. The application checks quotations and tags. An administrator reviews the results before approved records are saved to the database.">应用：获取正文 → LLM：主体识别（1 次）→ LLM：逐公司抽取（N 次，最多 6 家）→ 规则：原文证据与标签校验 → 人工审核 → SQLite → 用户只读接口 / 快照。</p><p data-i="正常调用 1 + N 次（不相关报道 1 次）；每阶段最多两次尝试，最多 14 次。规则预览不调用模型。默认快速模式一次完成分类与多公司抽取（失败最多重试一次）；原两阶段模式可通过 ADMIN_EXTRACTION_MODE=staged 对照。实际调用数与耗时随结果展示。|Fast mode allows one retry. In staged mode (ADMIN_EXTRACTION_MODE=staged), the model first classifies the article, then makes one call per company (up to six). An unrelated article normally requires one call. With retries, staged mode can make up to 14 calls. The rule-based preview uses no model calls. Each extraction reports its call count and elapsed time.">正常调用 1 + N 次（不相关报道 1 次）；每阶段最多两次尝试，最多 14 次。规则预览不调用模型。默认快速模式一次完成分类与多公司抽取（失败最多重试一次）；原两阶段模式可通过 ADMIN_EXTRACTION_MODE=staged 对照。实际调用数与耗时随结果展示。</p></details><div class="notice" id="status" role="status"></div>
-<div id="extraction" class="grid"><section>
-<h2 data-i="新闻输入|Article input"></h2>
-<label><span data-i="来源 URL（多个链接每行一个）|Source URLs (one per line)"></span><textarea id="url" rows="2" style="min-height:48px" placeholder="https://…"></textarea></label>
+<button id="queueTab" data-i="待复核|Review queue"></button><button id="pubTab" data-i="发布管理|Publishing"></button><button id="scheduleTab" data-i="定时采集|RSS schedule"></button></nav><button id="language">English</button></header>
+<main><details class="settings"><summary data-i="模型配置与使用说明|Model setup and help"></summary><section id="configCheck"><strong data-i="模型配置检查 · 实际链路验证版 11/27|Model configuration">模型配置检查 · 实际链路验证版 11/27</strong><p id="configSummary" data-i="正在检查配置文件…|Checking configuration…">正在检查配置文件…</p><button id="refreshConfig" type="button" data-i="重新检查配置|Check configuration again">重新检查配置</button></section><details open><summary data-i="使用说明 / Scope &amp; workflow|Coverage and extraction workflow">使用说明 / Scope &amp; workflow</summary><p data-i="预置 60 家具身智能公司。公司库支持展示创始人、团队、融资、产品等字段；点开公司可编辑并查看 Excel 单元格来源。缺失值不编造。|The directory starts with 60 embodied AI companies. Open a company to review its founders, team, funding and products, edit its profile or trace a field to its source spreadsheet cell. Information absent from the source is left blank.">预置 60 家具身智能公司。公司库支持展示创始人、团队、融资、产品等字段；点开公司可编辑并查看 Excel 单元格来源。缺失值不编造。</p><p data-i="直接输入公开新闻链接即可抽取，无需粘贴 200 字正文。优先读取网页，失败后尝试阅读服务。36 氪支持 RSS；其他公开新闻取决于登录与反爬限制。获取失败时可手工补录。|Paste a public article URL. The system retrieves the page directly and then tries a reader service if needed. The 36Kr feed supports RSS. Other public sites may restrict access. You can also paste the article text.">直接输入公开新闻链接即可抽取，无需粘贴 200 字正文。优先读取网页，失败后尝试阅读服务。36 氪支持 RSS；其他公开新闻取决于登录与反爬限制。获取失败时可手工补录。</p><p data-i="应用：获取正文 → LLM：主体识别（1 次）→ LLM：逐公司抽取（N 次，最多 6 家）→ 规则：原文证据与标签校验 → 人工审核 → SQLite → 用户只读接口 / 快照。|In the default fast mode, a single model call identifies the companies and extracts fields and events. The application checks quotations and tags. An administrator reviews the results before approved records are saved to the database.">应用：获取正文 → LLM：主体识别（1 次）→ LLM：逐公司抽取（N 次，最多 6 家）→ 规则：原文证据与标签校验 → 人工审核 → SQLite → 用户只读接口 / 快照。</p><p data-i="正常调用 1 + N 次（不相关报道 1 次）；每阶段最多两次尝试，最多 14 次。规则预览不调用模型。默认快速模式一次完成分类与多公司抽取（失败最多重试一次）；原两阶段模式可通过 ADMIN_EXTRACTION_MODE=staged 对照。实际调用数与耗时随结果展示。|Fast mode allows one retry. In staged mode (ADMIN_EXTRACTION_MODE=staged), the model first classifies the article, then makes one call per company (up to six). An unrelated article normally requires one call. With retries, staged mode can make up to 14 calls. The rule-based preview uses no model calls. Each extraction reports its call count and elapsed time.">正常调用 1 + N 次（不相关报道 1 次）；每阶段最多两次尝试，最多 14 次。规则预览不调用模型。默认快速模式一次完成分类与多公司抽取（失败最多重试一次）；原两阶段模式可通过 ADMIN_EXTRACTION_MODE=staged 对照。实际调用数与耗时随结果展示。</p></details></details>
+<div id="extraction" class="grid">
+<section class="input-panel">
+<img id="urlDivider" src="/demo-assets/figma-admin-divider.svg" width="51" height="1" alt="" hidden>
+<h1 id="inputHeading" data-i="新闻抽取|News extraction"></h1>
+<div class="input-modes" role="group" aria-label="Article input">
+<button type="button" data-input="feed" aria-pressed="true" data-i="36 氪自动列表|36Kr feed"></button>
+<button type="button" data-input="url" aria-pressed="false" data-i="网址输入|URLs"></button>
+<button type="button" data-input="paste" aria-pressed="false" data-i="粘贴文字|Paste text"></button>
+</div>
+<div id="feedInput"><button id="rss" data-i="更新 36 氪新闻|Refresh 36Kr feed"></button><div id="candidates"></div></div>
+<div id="urlInput" hidden>
+<label><span data-i="来源 URL（多个链接每行一个）|Source URLs (one per line)"></span><textarea id="url" rows="4" placeholder="https://…"></textarea></label>
 <label><span data-i="报道时间|Publication date"></span><input id="published" type="date"></label>
-<button id="fetchArticle" data-i="预览链接正文（无需模型）|Preview article text (no AI required)"></button><details><summary data-i="正文预览 / 手工补录（可选）|View or paste article text (optional)"></summary><textarea id="body"></textarea></details>
-<div class="controls"><button id="run" data-i="开始抽取|Extract"></button><button id="rules" data-i="规则预览|Preview rule-based extraction"></button></div>
-<button id="rss" data-i="更新 36 氪新闻|Refresh 36Kr feed"></button><div id="candidates"></div>
-</section><section><h2 data-i="抽取结果|Extraction results"></h2><div id="result"></div></section></div>
+<button id="fetchArticle" data-i="预览链接正文|Preview article text"></button>
+<details><summary data-i="正文预览 / 手工补录（可选）|Article text / manual entry (optional)"></summary><textarea id="body"></textarea></details>
+<div class="controls"><button id="run" class="primary" data-i="开始抽取|Extract"></button><button id="rules" data-i="规则预览|Rule-based preview"></button></div>
+</div>
+<div id="pasteInput" hidden>
+<label><strong data-i="手工补录正文|Enter article text"></strong><textarea id="pastedBody" rows="12"></textarea></label>
+<label><span data-i="来源 URL（可选）|Source URL (optional)"></span><input id="pastedUrl" type="url" placeholder="https://…"></label>
+<button id="runPaste" class="primary" data-i="开始抽取|Extract"></button>
+</div>
+</section>
+<section class="result-panel"><div class="result-heading"><h2 data-i="抽取结果|Extraction results"></h2><button id="keepAll" hidden data-i="全部存为待复核|Save all for review"></button></div><div id="result"></div></section>
+</div>
 <section id="companyView" hidden><h2 data-i="公司库|Companies"></h2><input id="search" type="search">
-<details><summary data-i="选择公司列表显示字段|Choose company columns"></summary><div id="columns" class="controls"></div></details><div id="filters" class="controls filters"></div><div id="companyList" class="table"></div><div id="detail"></div></section>
+<div class="company-controls">
+<label><span data-i="排序|Sort"></span> <select id="companySort">
+<option value="updated" data-i="最近更新|Last updated"></option><option value="name" data-i="公司名称|Company name"></option><option value="stage" data-i="融资阶段|Funding stage"></option>
+</select></label>
+<label><span data-i="每页|Per page"></span> <select id="companySize"><option>20</option><option>50</option></select></label>
+</div>
+<details><summary data-i="选择公司列表显示字段|Choose company columns"></summary><div id="columns" class="controls"></div></details><div id="filters" class="controls filters"></div><div id="activeFilters" class="controls filter-chips"></div><div id="companyList" class="table"></div><div id="companyPagination" class="controls"></div><div id="detail"></div></section>
 <section id="queueView" hidden><h2 data-i="待复核|Review queue"></h2>
 <input id="queueSearch" type="search"><div id="queue"></div></section>
 <section id="publishView" hidden><h2 data-i="发布管理|Publishing"></h2>
 <div class="controls"><a href="/" target="_blank" data-i="打开客户当前页面|View live client"></a> · <a href="/admin/api/backup" download data-i="备份完整数据库|Download database backup"></a></div>
 <div class="controls"><input id="newName" maxlength="180"><button id="newCompany" data-i="新建内部公司|Create internal company"></button></div>
 <label><span data-i="选择公司|Select company"></span> <select id="pubCompany"></select></label><div id="pubEditor"></div>
-<div id="cart"></div></section></main><footer><span id="metrics"></span><a href="/admin/api/export" data-i="导出公司快照|Export company snapshot"></a></footer>
+<div id="cart"></div></section>
+<section id="scheduleView" hidden>
+<h2 data-i="36 氪采集计划|36Kr collection schedule"></h2>
+<label><input id="rssEnabled" type="checkbox"> <span data-i="启用每日采集|Enable daily collection"></span></label>
+<label><span data-i="每日时间（北京时间）|Daily time (Beijing time)"></span> <input id="rssTime" type="time"></label>
+<label><span data-i="请求超时（秒）|Request timeout (seconds)"></span> <input id="rssTimeout" type="number" min="2" max="30"></label>
+<label><span data-i="失败重试次数|Retries on transient errors"></span> <input id="rssRetries" type="number" min="0" max="2"></label>
+<p data-i="采集结果进入新闻列表。失败原因记录在下方日志。|Articles appear in the news list. See the run log below for failures."></p>
+<div class="controls"><button id="rssSave" data-i="保存计划|Save schedule"></button><button id="rssNow" data-i="立即执行一次|Run now"></button><button id="rssReload" data-i="刷新日志|Refresh log"></button></div>
+<div id="rssLogs"></div></section></main><footer><div class="notice" id="status" role="status"></div><span id="metrics"></span><a href="/admin/api/export" data-i="导出公司快照|Export company snapshot"></a></footer>
 <script src="/demo-assets/published-profile.js"></script>
 <script>
 "use strict";
@@ -251,27 +351,41 @@ function card(parent,data,subject,index,after){
     el("p",event.evidence||L("待核实","Needs verification"),label);return check;
   });
   const actions=el("div",null,box);actions.className="controls";
+  let reviewing=false;
   async function decide(action){
+    if(reviewing)return;
+    reviewing=true;
+    try{
     const selected={};
     if(action!=="discarded")for(const [key,f] of Object.entries(fields))if(f.check.checked||action==="pending")selected[key]=readField(key,f.input,f.original);
     await api("review",{id:data.id,revision:data.revision,subject_index:index,action,company_id:picker.value,
       fields:selected,events:action==="approved"?eventChecks.flatMap((check,i)=>check.checked?[i]:[]):[]});
-    box.remove();status(action==="approved"?L("已确认入库","Approved and saved"):action==="pending"?L("已存为待复核","Saved for review"):L("已放弃","Discarded"));
+    box.remove();updateKeepAll();status(action==="approved"?L("已确认入库","Approved and saved"):action==="pending"?L("已存为待复核","Saved for review"):L("已放弃","Discarded"));
     companies=await api("companies");if(after)await after();
+    }finally{reviewing=false;}
   }
   btn(actions,L("确认入库","Approve and save"),()=>decide("approved"));
   btn(actions,L("放弃","Discard"),()=>decide("discarded"));
-  btn(actions,L("存为待复核","Save for review"),()=>decide("pending"));
+  const keep=btn(actions,L("存为待复核","Save for review"),()=>decide("pending"));
+  keep.keepForReview=()=>decide("pending");
+  if($("result").contains(box))keep.dataset.keep="";
+  updateKeepAll();
 }
+function updateKeepAll(){
+  $("keepAll").hidden=!$("result").querySelector("[data-keep]");
+}
+$("keepAll").onclick=()=>work($("keepAll"),async()=>{
+  for(const button of $("result").querySelectorAll("[data-keep]"))await button.keepForReview();
+});
 let feedResults=null;
 function appendFeedResult(item){
   const group=el("section",null,$("result"));el("h3",item.title,group);safeLink(group,item.url);
   if(item.error)el("p",message(item.error),group);else renderArticle(group,item.data);
 }
 function renderResult(){
-  if(feedResults){$("result").replaceChildren();feedResults.forEach(appendFeedResult);return}
+  if(feedResults){$("result").replaceChildren();feedResults.forEach(appendFeedResult);updateKeepAll();return}
 
-  const root=$("result");root.replaceChildren();if(!latest)return;renderArticle(root,latest);
+  const root=$("result");root.replaceChildren();updateKeepAll();if(!latest){el("p",L("抽取结果会在这里显示。","Extraction results will appear here."),root).className="empty-result";return;}renderArticle(root,latest);
 }
 function renderArticle(root,latest){
   if(latest.category==="unrelated")el("p",L("该新闻不属于网站范畴","Outside the radar scope"),root);
@@ -283,11 +397,23 @@ function renderArticle(root,latest){
   const u=latest.usage;$("metrics").textContent=u?L("正文 / 模型耗时","Fetch / model time")+" "+(latest.fetch_ms||0)+" / "+latest.elapsed_ms+" ms · "+latest.llm_calls+" LLM calls · "+(latest.extraction_mode||"staged")+" · "+
     (u.prompt_tokens+u.completion_tokens)+" tokens · "+(u.cost==null?L("成本未返回","Cost unavailable"):"USD "+u.cost):"";
 }
-let visibleColumns=["founders","headquarters","sub_tracks","funding_stage","_updated"];
+let visibleColumns=["sub_tracks","funding_stage","_updated","_source"];
 function renderColumns(){const root=$("columns");root.replaceChildren();for(const key of Object.keys(labels).filter(k=>k!=="name")){const label=el("label",null,root),check=el("input",null,label);check.type="checkbox";check.checked=visibleColumns.includes(key);el("span",nameOf(key),label);check.onchange=()=>{visibleColumns=check.checked?[...visibleColumns,key]:visibleColumns.filter(k=>k!==key);renderCompanies()}}}
 $("fetchArticle").onclick=()=>work($("fetchArticle"),async()=>{const urls=$("url").value.trim().split(/\s+/);if(urls.length!==1||!urls[0])throw Error(L("请输入一个链接进行预览","Enter one URL"));status(L("正在获取正文…","Fetching article…"));const r=await api("article",{url:urls[0]});$("body").value=r.text;$("body").closest("details").open=true;if(r.published_at)$("published").value=r.published_at.slice(0,10);status(L("正文字符数：","Article characters: ")+r.characters)});
 $("url").oninput=()=>{$("body").value=""};
-function payload(){return {url:$("url").value,text:$("body").value,published_at:$("published").value}}
+let inputMode="feed";
+const inputTitles={feed:"新闻抽取|News extraction",url:"网址输入|URLs",paste:"粘贴文字|Paste text"};
+function setInputMode(mode){
+  inputMode=mode;
+  $("urlDivider").hidden=mode!=="url";
+  const title=$("inputHeading");title.dataset.i=inputTitles[mode];title.textContent=title.dataset.i.split("|")[en?1:0];
+  for(const name of Object.keys(inputTitles))$(name+"Input").hidden=name!==mode;
+  for(const button of document.querySelectorAll("[data-input]"))button.setAttribute("aria-pressed",String(button.dataset.input===mode));
+}
+for(const button of document.querySelectorAll("[data-input]"))button.onclick=()=>setInputMode(button.dataset.input);
+function payload(){
+  if(inputMode==="paste")return {url:$("pastedUrl").value,text:$("pastedBody").value,published_at:""};
+  return {url:$("url").value,text:$("body").value,published_at:$("published").value}}
 async function followExtraction(data){
   let id=taskStorage.getItem(taskKey);
   if(!id){
@@ -314,34 +440,37 @@ async function followExtraction(data){
 }
 async function extractionAction(fn){
   if(extracting)return;
-  extracting=true;$("run").disabled=true;$("rules").disabled=true;status("");
+  extracting=true;$("run").disabled=true;$("runPaste").disabled=true;$("rules").disabled=true;status("");
   try{await fn()}catch(e){status(e.message)}
   finally{extracting=false;$("run").disabled=false;$("rules").disabled=false}
 }
 function extractCurrent(){
   return extractionAction(async()=>{
-    feedResults=null;const input=payload();
+    const input=payload();
+    if(inputMode==="paste"&&!taskStorage.getItem(taskKey)&&!input.text.trim())throw Error(L("请粘贴新闻正文","Paste the article text first"));
+    feedResults=null;
     const urls=[...new Set(input.url.split(/\s+/).filter(Boolean))];
     if(taskStorage.getItem(taskKey)||urls.length<=1){
       latest=await followExtraction({...input,url:urls[0]||""});renderResult();status("");return;
     }
     if(urls.length>10)throw Error(L("每批最多 10 个链接","Use up to 10 URLs per batch"));
     if(input.text.trim())throw Error(L("批量抽取时请清空正文","Clear pasted text for batch extraction"));
-    latest=null;renderResult();const root=$("result"),errors=[];let completed=0;
+    latest=null;feedResults=[];renderResult();const errors=[];let completed=0;
     for(const url of urls){
       try{
         const data=await followExtraction({url,published_at:input.published_at});
-        const group=el("section",null,root);safeLink(group,url);
-        if(data.category==="unrelated")el("p",L("该新闻不属于网站范畴","Outside the radar scope"),group);
-        if(data.category==="partial")el("p",L("仅显示通用公司信息","Only general company fields are shown"),group).className="partial";
-        for(const [index,subject] of data.subjects.entries())card(group,data,subject,index);
+        const item={title:url,url,data};feedResults.push(item);appendFeedResult(item);
         completed++;
-      }catch(e){errors.push(url+": "+e.message);if(taskStorage.getItem(taskKey)||e.httpStatus===409)break;}
+      }catch(e){
+        const item={title:url,url,error:e.message};feedResults.push(item);appendFeedResult(item);
+        errors.push(url+": "+e.message);if(taskStorage.getItem(taskKey)||e.httpStatus===409)break;
+      }
     }
     status(L("完成 ","Completed ")+completed+"/"+urls.length+(errors.length?"\n"+errors.join("\n"):""));
   });
 }
 $("run").onclick=extractCurrent;
+$("runPaste").onclick=extractCurrent;
 $("rules").onclick=()=>work($("rules"),async()=>{feedResults=null;latest=await api("rules",payload());renderResult();});
 function feedDay(value){
   const instant=Date.parse(value);
@@ -353,11 +482,13 @@ function renderCandidates(){
   if(!visible.length)el("p",L("暂无已收录新闻。点击更新读取近期订阅。","No saved articles. Refresh the recent RSS feed."),root);
   for(const row of visible){
     const label=el("label",null,root),check=el("input",null,label);check.type="checkbox";selected.push([check,row]);
-    el("span"," "+row.title+" · "+(row.published_at||"")+" · "+(row.topic_focus==="primary"?L("主要报道对象","Main subject"):row.topic_focus==="mention"?L("文中提及","Mentioned in article"):(row.topic_focus||"")),label);
-    btn(root,L("选用","Use"),()=>{$("url").value=row.url;$("published").value=feedDay(row.published_at);$("body").value="";});
+    label.className="feed-article";
+    const copy=el("span",null,label);el("strong",row.title,copy);
+    el("small",feedDay(row.published_at)+" · "+(row.topic_focus==="primary"?L("主要报道对象","Main subject"):row.topic_focus==="mention"?L("文中提及","Mentioned in article"):(row.topic_focus||"")),copy);
+    btn(root,L("选用","Use"),()=>{$("url").value=row.url;$("published").value=feedDay(row.published_at);$("body").value="";setInputMode("url");}).className="use-article";
   }
   if(visible.length){
-    const batch=el("button",L("抽取已选","Extract selected"),root);
+    const batch=el("button",L("开始抽取","Extract selected"),root);batch.className="primary feed-run";
     batch.onclick=()=>extractionAction(async()=>{
       if(taskStorage.getItem(taskKey)){
         latest=await followExtraction();renderResult();status("");return;
@@ -397,28 +528,95 @@ function renderQueue(){
 }
 $("queueSearch").oninput=renderQueue;
 function values(v){return (Array.isArray(v)?v:[v]).filter(x=>typeof x==="string"&&x);}
+const companyFacets=["primary_tracks","sub_tracks","application_scenarios","technology_routes","funding_stage","_source"];
+const companyParams=new URLSearchParams(location.search);
+const selectedFacets=new Map(companyFacets.map(field=>[field,new Set(companyParams.getAll(field))]));
+const expandedFacets=new Set();
+let companyPage=1;
+$("search").value=companyParams.get("q")||"";
+$("companySort").value=["name","stage"].includes(companyParams.get("sort"))?companyParams.get("sort"):"updated";
+$("companySize").value=companyParams.get("size")==="50"?"50":"20";
+function companyMatches(company, omittedField){
+  const query=$("search").value.trim().toLowerCase();
+  if(query&&!["name","business_description","products"].some(k=>searchText(company[k]).includes(query)))return false;
+  return companyFacets.every(field=>{
+    const selected=selectedFacets.get(field);
+    return field===omittedField||!selected.size||values(company[field]).some(value=>selected.has(value));
+  });
+}
+function changeCompanyFilters(){
+  companyPage=1;
+  const url=new URL(location.href);
+  url.searchParams.set("view","companies");
+  for(const name of [...companyFacets,"q","sort","size"])url.searchParams.delete(name);
+  for(const [field,selected] of selectedFacets)for(const value of selected)url.searchParams.append(field,value);
+  if($("search").value.trim())url.searchParams.set("q",$("search").value.trim());
+  if($("companySort").value!=="updated")url.searchParams.set("sort",$("companySort").value);
+  if($("companySize").value!=="20")url.searchParams.set("size",$("companySize").value);
+  history.replaceState(history.state,"",url);
+  renderFilters();renderCompanies();
+}
 function renderFilters(){
-  const root=$("filters");root.replaceChildren();
-  for(const field of ["primary_tracks","sub_tracks","application_scenarios","technology_routes","funding_stage","_source"]){
-    const label=el("label",nameOf(field),root),select=el("select",null,label);select.multiple=true;select.size=3;select.dataset.field=field;
-    for(const value of [...new Set(companies.flatMap(c=>values(c[field])))].sort())el("option",term(value),select).value=value;
-    select.onchange=renderCompanies;
+  const root=$("filters"),active=$("activeFilters");
+  root.replaceChildren();active.replaceChildren();
+  for(const field of companyFacets){
+    const selected=selectedFacets.get(field);
+    const options=[...new Set([...companies.flatMap(company=>values(company[field])),...selected])].sort();
+    if(!options.length)continue;
+    const row=el("div",null,root);row.className="filter-line";
+    el("strong",nameOf(field),row);
+    const chips=el("div",null,row);chips.className="filter-chips";
+    const eligible=companies.filter(company=>companyMatches(company,field));
+    const expanded=expandedFacets.has(field);
+    for(const value of expanded?options:options.slice(0,6)){
+      const count=eligible.filter(company=>values(company[field]).includes(value)).length;
+      const chip=btn(chips,term(value)+" ("+count+")",()=>{
+        if(selected.has(value))selected.delete(value);else selected.add(value);
+        changeCompanyFilters();
+      });
+      chip.setAttribute("aria-pressed",String(selected.has(value)));
+      chip.disabled=!count&&!selected.has(value);
+    }
+    if(options.length>6)btn(chips,expanded?L("收起","Show less"):L("展开全部","Show all"),()=>{
+      if(expanded)expandedFacets.delete(field);else expandedFacets.add(field);
+      renderFilters();
+    });
+    for(const value of selected)btn(active,nameOf(field)+" · "+term(value)+" ×",()=>{
+      selected.delete(value);changeCompanyFilters();
+    });
   }
+  if(active.children.length)btn(active,L("清空全部","Clear all"),()=>{
+    selectedFacets.forEach(selected=>selected.clear());$("search").value="";changeCompanyFilters();
+  });
 }
 function renderCompanies(){
-  const root=$("companyList");root.replaceChildren();const query=$("search").value.trim().toLowerCase();
-  const filters=[...$("filters").querySelectorAll("select")];
+  const root=$("companyList"), pagination=$("companyPagination");
+  root.replaceChildren();pagination.replaceChildren();
+  const sort=$("companySort").value, size=Number($("companySize").value);
+  const rows=companies.filter(company=>companyMatches(company));
+  const byName=(a,b)=>a.name.localeCompare(b.name,en?"en":"zh-CN",{numeric:true});
+  rows.sort((a,b)=>{
+    if(sort==="stage")return (a.funding_stage||"￿").localeCompare(b.funding_stage||"￿",undefined,{numeric:true})||byName(a,b);
+    if(sort==="updated")return (b._updated||"").localeCompare(a._updated||"")||byName(a,b);
+    return byName(a,b);
+  });
+  const pages=Math.max(1,Math.ceil(rows.length/size));
+  companyPage=Math.min(companyPage,pages);
   const columns=["name",...visibleColumns];
   const table=fieldTable(root);header(table,[...columns.map(nameOf),L("复核状态","Review status")]);
-  for(const company of companies){
-    if(query&&!searchText(company.name).includes(query))continue;
-    if(filters.some(f=>f.selectedOptions.length&&![...f.selectedOptions].some(o=>values(company[f.dataset.field]).includes(o.value))))continue;
+  for(const company of rows.slice((companyPage-1)*size,companyPage*size)){
     const row=el("tr",null,table);btn(el("td",null,row),company.name,()=>showCompany(company));
     for(const key of columns.slice(1))el("td",fieldDisplay(key,company[key])||L("未披露","Not disclosed"),row);
     el("td",L("已确认","Confirmed"),row);
   }
+  if(!rows.length)el("p",L("没有符合条件的公司。","No companies match these filters."),root);
+  el("span",L("共 "+rows.length+" 家 · 第 "+companyPage+" / "+pages+" 页",rows.length+" companies · Page "+companyPage+" / "+pages),pagination);
+  btn(pagination,L("上一页","Previous"),()=>{companyPage--;renderCompanies()}).disabled=companyPage<=1;
+  btn(pagination,L("下一页","Next"),()=>{companyPage++;renderCompanies()}).disabled=companyPage>=pages;
 }
-$("search").oninput=renderCompanies;
+$("search").oninput=changeCompanyFilters;
+$("companySort").onchange=changeCompanyFilters;
+$("companySize").onchange=changeCompanyFilters;
 async function showCompany(company){
   const root=$("detail");root.replaceChildren();el("h2",company.name,root);const table=fieldTable(root);
   header(table,[L("字段","Field"),L("值","Value"),L("来源","Source")]);
@@ -440,10 +638,12 @@ async function showCompany(company){
   }
 }
 async function openView(next){
-  view=next;for(const id of ["extraction","companyView","queueView","publishView"])$(id).hidden=id!==view;
-  for(const [id,target] of [["extractTab","extraction"],["companiesTab","companyView"],["queueTab","queueView"],["pubTab","publishView"]])$(id).setAttribute("aria-current",String(view===target));
+  view=next;for(const id of ["extraction","companyView","queueView","publishView","scheduleView"])$(id).hidden=id!==view;
+  for(const [id,target] of [["extractTab","extraction"],["companiesTab","companyView"],["queueTab","queueView"],["pubTab","publishView"],["scheduleTab","scheduleView"]])$(id).setAttribute("aria-current",String(view===target));
+  if(view==="scheduleView"){await loadSchedule();return;}
   companies=await api("companies");
   if(view==="publishView")await loadPublishing();
+  if(view==="extraction"){candidates=await api("candidates");renderCandidates();}
   if(view==="companyView"){renderColumns();renderFilters();renderCompanies();}
   if(view==="queueView"){queue=await api("queue");renderQueue();}
 }
@@ -451,7 +651,7 @@ $("extractTab").onclick=()=>work($("extractTab"),()=>openView("extraction"));
 $("companiesTab").onclick=()=>work($("companiesTab"),()=>openView("companyView"));
 $("queueTab").onclick=()=>work($("queueTab"),()=>openView("queueView"));
 $("language").onclick=()=>{en=!en;languageStorage.setItem("admin-language",en?"en":"zh");translate();status("");checkConfig();if(view==="publishView")loadPublishing().catch(e=>status(e.message));
-  renderResult();renderCandidates();if(view==="companyView"){renderColumns();renderFilters();renderCompanies();$("detail").replaceChildren()}if(view==="queueView")renderQueue();};
+  renderResult();renderCandidates();if(view==="companyView"){renderColumns();renderFilters();renderCompanies();$("detail").replaceChildren()}if(view==="queueView")renderQueue();if(view==="scheduleView")renderScheduleRuns();};
 async function checkConfig(){
  const target=$("configSummary");
  try{const c=await api("config-status");target.textContent=[
@@ -490,7 +690,16 @@ async function editPublication(){
  profile(live,s.live);el("h3",L("选择公开字段和动态","Select fields and events to publish"),root);
  const checks=[],events=[];
  function checkbox(text,value,on,group){const l=el("label",null,root),c=el("input",null,l);c.type="checkbox";c.checked=on;el("span"," "+text,l);group.push([c,value]);}
- for(const k of s.available)if(s.company[k]!=null&&display(s.company[k])!=="")checkbox(nameOf(k)+" · "+fieldDisplay(k,s.company[k]),k,s.live?.fields.includes(k),checks);
+ for(const k of s.available){
+  const wasPublic=Boolean(s.live?.fields.includes(k)), value=s.company[k];
+  if(value==null||value===""||Array.isArray(value)&&!value.length)continue;
+  checkbox(nameOf(k)+" · "+fieldDisplay(k,value),k,wasPublic,checks);
+  const input=checks.at(-1)[0], badge=el("span","",input.parentElement);
+  input.addEventListener("change",()=>{
+    badge.textContent=input.checked===wasPublic?"":input.checked?L("新增","Added"):L("移除","Removed");
+    badge.className="diff-tag "+(input.checked?"diff-added":"diff-removed");
+  });
+ }
  for(const [id,event] of Object.entries(s.events))checkbox(event.summary,id,s.live?.events.some(e=>e.type===event.type&&e.url===event.url&&e.summary===event.summary),events);
  async function stage(withdraw,restore=null){
   const change={id:cid,draft:s.draft,revision:s.revision,withdraw,restore,fields:checks.filter(([c])=>c.checked).map(([,v])=>v),events:events.filter(([c])=>c.checked).map(([,v])=>v)};
@@ -505,11 +714,38 @@ async function editPublication(){
  }
  if(s.live)btn(root,L("预览下架","Preview withdrawal"),()=>stage(true));
 }
+function renderPublicationDiff(container,before,after){
+ const first=before?.company||{}, second=after?.company||{};
+ const oldFields=new Set((before?.fields||[]).filter(key=>Object.hasOwn(first,key)));
+ const newFields=new Set((after?.fields||[]).filter(key=>Object.hasOwn(second,key)));
+ const changes=[];
+ for(const key of new Set([...oldFields,...newFields])){
+   if(!oldFields.has(key))changes.push([nameOf(key),"added",null,second[key]]);
+   else if(!newFields.has(key))changes.push([nameOf(key),"removed",first[key],null]);
+   else if(display(first[key])!==display(second[key]))changes.push([nameOf(key),"changed",first[key],second[key]]);
+ }
+ const eventKey=event=>JSON.stringify([event.type,event.url,event.summary,event.event_date,event.published_at]);
+ const oldEvents=new Map((before?.events||[]).map(event=>[eventKey(event),event]));
+ const newEvents=new Map((after?.events||[]).map(event=>[eventKey(event),event]));
+ for(const [key,event] of oldEvents)if(!newEvents.has(key))changes.push([eventLabel(event.type),"removed",event.summary,null]);
+ for(const [key,event] of newEvents)if(!oldEvents.has(key))changes.push([eventLabel(event.type),"added",null,event.summary]);
+ if(Boolean(before)!==Boolean(after))el("p",after?L("公司将公开","Company will be published"):L("公司将下架","Company will be withdrawn"),container);
+ if(!changes.length){el("p",L("没有字段或动态差异","No field or event changes"),container);return;}
+ const table=fieldTable(container);
+ header(table,[L("项目","Item"),L("变更","Change"),L("发布前","Before"),L("发布后","After")]);
+ const labels={added:L("新增","Added"),removed:L("移除","Removed"),changed:L("修改","Changed")};
+ for(const [name,kind,oldValue,newValue] of changes){
+   const row=el("tr",null,table);el("td",name,row);
+   el("span",labels[kind],el("td",null,row)).className="diff-tag diff-"+kind;
+   el("td",oldValue==null?"—":display(oldValue),row);el("td",newValue==null?"—":display(newValue),row);
+ }
+}
 function renderBasket(){
  const root=$("cart");root.replaceChildren();if(!basket.size)return;
  el("h3",L("本次发布预览","Publication preview"),root);
  for(const [id,item] of basket){
   const box=el("article",null,root);el("h3",item.name,box);
+  renderPublicationDiff(box,item.before,item.row);
   const before=el("details",null,box);el("summary",L("发布前","Before publication"),before);profile(before,item.before);
   el("strong",L("发布后","After publication"),box);profile(box,item.row);
   btn(box,L("移出本次操作","Remove from batch"),()=>{basket.delete(id);renderBasket()});
@@ -519,11 +755,52 @@ function renderBasket(){
   basket.clear();await loadPublishing();status(L("已发布。刷新客户页面查看。","Published. Refresh the client to see the changes."));
  });
 }
+let scheduleRuns=[];
+function renderScheduleRuns(){
+  const root=$("rssLogs");root.replaceChildren();
+  if(!scheduleRuns.length){el("p",L("暂无采集记录","No collection runs yet"),root);return;}
+  const table=fieldTable(root);
+  header(table,[L("执行时间","Started"),L("触发方式","Trigger"),L("状态","Status"),
+    L("RSS 条目","RSS items"),L("收录或更新","Saved or updated"),L("失败原因","Failure")]);
+  const states={running:L("执行中","Running"),success:L("成功","Success"),failed:L("失败","Failed")};
+  for(const run of scheduleRuns){
+    const row=el("tr",null,table);
+    const time=new Date(run.started).toLocaleString(en?"en-GB":"zh-CN",{timeZone:"Asia/Shanghai",hour12:false});
+    for(const cell of [time,run.id.startsWith("daily:")?L("定时采集","Scheduled"):L("手动","Manual"),
+      states[run.status],run.fetched,run.saved,run.error||"—"])el("td",String(cell),row);
+  }
+}
+async function loadSchedule(){
+  const {settings,runs}=await api("rss-schedule");
+  $("rssEnabled").checked=settings.enabled;$("rssTime").value=settings.time;
+  $("rssTimeout").value=settings.timeout;$("rssRetries").value=settings.retries;
+  scheduleRuns=runs;renderScheduleRuns();
+}
+$("scheduleTab").onclick=()=>work($("scheduleTab"),()=>openView("scheduleView"));
+$("rssSave").onclick=()=>work($("rssSave"),async()=>{
+  await api("rss-schedule",{enabled:$("rssEnabled").checked,time:$("rssTime").value,
+    timeout:Number($("rssTimeout").value),retries:Number($("rssRetries").value)});
+  status(L("采集计划已保存","Collection schedule saved"));
+});
+$("rssReload").onclick=()=>work($("rssReload"),async()=>{
+  scheduleRuns=(await api("rss-schedule")).runs;renderScheduleRuns();
+});
+$("rssNow").onclick=()=>work($("rssNow"),async()=>{
+  status(L("正在收录近期 RSS…","Collecting recent RSS articles…"));
+  try{
+    const rows=await api("feed",{});
+    status(L("采集完成，收录或更新 "+rows.length+" 篇。","Collection complete. "+rows.length+" articles saved or updated."));
+    candidates=await api("candidates");renderCandidates();
+  }finally{
+    scheduleRuns=(await api("rss-schedule")).runs;renderScheduleRuns();
+  }
+});
+
 checkConfig();
 translate();
-openView("extraction").then(()=>{
+renderResult();
+openView(companyParams.get("view")==="companies"?"companyView":"extraction").then(()=>{
   if(taskStorage.getItem(taskKey))return extractCurrent();
 }).catch(e=>status(e.message));
-api("candidates").then(rows=>{candidates=rows;renderCandidates()}).catch(e=>status(e.message));
 </script>
 </html>

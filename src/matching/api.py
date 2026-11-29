@@ -34,7 +34,11 @@ def create_app(config=None, repository=None, *, radar_collect=collect, integrati
             path = ROOT / path
         if integration:
             integration.initialize()
-            yield
+            stop = integration.start_scheduler()
+            try:
+                yield
+            finally:
+                stop.set()
             return
         app.state.service = MatchingService(repository if repository is not None else JsonCompanyRepository(path),
                                             config)

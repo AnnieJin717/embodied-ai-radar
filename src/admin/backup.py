@@ -3,7 +3,7 @@ import sqlite3
 from . import store
 from .publication import initialize
 
-TABLES = ("extractions","reviews","companies","events","edits","candidates","editions")
+TABLES = ("extractions","reviews","companies","events","edits","candidates","editions","rss_settings","rss_runs")
 
 def download(db):
     if isinstance(db,sqlite3.Connection):

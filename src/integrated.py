@@ -8,7 +8,7 @@ from threading import Lock
 from fastapi import Request
 from fastapi.responses import Response
 from starlette.concurrency import run_in_threadpool
-from .admin import store, publication
+from .admin import store, publication, rss_schedule
 from .admin.config import load_project_config
 from .admin.server import handler_for
 from .matching.api import create_app
@@ -28,6 +28,9 @@ class Integration:
             store.initialize(db)
         with store.database(self.db) as db:
             publication.initialize(db)
+
+    def start_scheduler(self):
+        return rss_schedule.start_scheduler(self.db)
 
     def current(self):
         with self.lock, store.database(self.db) as db:

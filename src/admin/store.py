@@ -58,6 +58,11 @@ def initialize(db):
             before_json TEXT, after_json TEXT NOT NULL, updated_at TEXT DEFAULT CURRENT_TIMESTAMP
         );
         CREATE TABLE IF NOT EXISTS candidates (url TEXT PRIMARY KEY, payload TEXT NOT NULL);
+        CREATE TABLE IF NOT EXISTS rss_settings (id INTEGER PRIMARY KEY, payload TEXT NOT NULL);
+        CREATE TABLE IF NOT EXISTS rss_runs (
+            id TEXT PRIMARY KEY, started TEXT NOT NULL, status TEXT NOT NULL,
+            fetched INTEGER DEFAULT 0, saved INTEGER DEFAULT 0, error TEXT
+        );
     """)
     for company in json.loads((DATA / "companies.json").read_text(encoding="utf-8")):
         db.execute("INSERT INTO companies (id,name,payload,source) VALUES (?,?,?,?) ON CONFLICT(id) DO NOTHING",

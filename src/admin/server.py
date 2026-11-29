@@ -17,7 +17,8 @@ from uuid import uuid4
 from src.admin import store, workflow
 from src.admin.export import snapshot
 from src.admin.config import load_project_config, configuration_status
-from src.news_36kr import FetchError, http_get, parse_feed, read_feed
+from src.news_36kr import FetchError
+from src.admin import rss_schedule
 
 PAGE = Path(__file__).with_name("index.html")
 LOGIN_PAGE = Path(__file__).with_name("login.html")
@@ -224,6 +225,8 @@ def handler_for(path, password, *, extract=workflow.extract, fetch=workflow.fetc
                               {"Content-Disposition": 'attachment; filename="radar-backup.sqlite3"'})
                 elif route == "/api/queue":
                     self.send(200, store.queue(db))
+                elif route == "/api/rss-schedule":
+                    self.send(200, {"settings": rss_schedule.settings(db), "runs": rss_schedule.recent_runs(db)})
                 elif route == "/api/candidates":
                     self.send(200, [json.loads(row[0]) for row in db.execute("SELECT payload FROM candidates")])
                 elif route.startswith("/api/company/"):
@@ -299,17 +302,14 @@ def handler_for(path, password, *, extract=workflow.extract, fetch=workflow.fetc
                     raise ValueError("No readable article body. Try another URL or paste the article text.")
                 return {"text": text, "url": url, "published_at": published, "characters": len(text)}
             if route == "/api/feed":
-                body, _ = read_feed({"feed": {}}, http_get)
-                rows, _ = parse_feed(body)
-                with store.database(path) as db:
-                    db.executemany("INSERT INTO candidates VALUES (?,?) ON CONFLICT(url) DO UPDATE SET payload=excluded.payload",
-                                   [(row["url"], store.encode(row)) for row in rows])
-                return rows
+                return rss_schedule.collect(path)
             if route == "/api/rules":
                 text, url, _ = read_article(request)
                 return {"rule_events": workflow.extract_events(
                     url or "", "", text, workflow.funding_fields(text))}
             with store.database(path) as db:
+                if route == "/api/rss-schedule":
+                    return rss_schedule.save_settings(db, request)
                 if route in {"/api/publication/preview","/api/publication/apply"}:
                     from .publication import apply
                     return apply(db, request["changes"], actor, preview=route.endswith("/preview"))

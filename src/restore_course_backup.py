@@ -12,7 +12,7 @@ def restore(source,destination):
         if db.execute("PRAGMA integrity_check").fetchone()[0]!="ok":
             raise ValueError("Backup failed its integrity check.")
         names={r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type='table'")}
-        if not set(TABLES)<=names:
+        if not set(TABLES) - {"rss_settings", "rss_runs"} <= names:
             raise ValueError("Incomplete backup.")
         # Create exclusively so an existing local database can never be overwritten.
         with destination.open("xb"):
