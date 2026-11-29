@@ -27,7 +27,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere}a{color:black}.notice{min-height
 <label><span data-i="报道时间|Publication date"></span><input id="published" type="date"></label>
 <button id="fetchArticle" data-i="预览链接正文（无需模型）|Preview article text (no AI required)"></button><details><summary data-i="正文预览 / 手工补录（可选）|View or paste article text (optional)"></summary><textarea id="body"></textarea></details>
 <div class="controls"><button id="run" data-i="开始抽取|Extract"></button><button id="rules" data-i="规则预览|Preview rule-based extraction"></button></div>
-<label><span data-i="36 氪抓取日期（北京时间，可选）|36Kr fetch date (Beijing time, optional)"></span><input type="date" id="feedDate"></label><button id="rss" data-i="更新 36 氪新闻|Refresh 36Kr feed"></button><div id="candidates"></div>
+<button id="rss" data-i="更新 36 氪新闻|Refresh 36Kr feed"></button><div id="candidates"></div>
 </section><section><h2 data-i="抽取结果|Extraction results"></h2><div id="result"></div></section></div>
 <section id="companyView" hidden><h2 data-i="公司库|Companies"></h2><input id="search" type="search">
 <details><summary data-i="选择公司列表显示字段|Choose company columns"></summary><div id="columns" class="controls"></div></details><div id="filters" class="controls filters"></div><div id="companyList" class="table"></div><div id="detail"></div></section>
@@ -343,18 +343,14 @@ function extractCurrent(){
 }
 $("run").onclick=extractCurrent;
 $("rules").onclick=()=>work($("rules"),async()=>{feedResults=null;latest=await api("rules",payload());renderResult();});
-let searched36Kr=[];
 function feedDay(value){
   const instant=Date.parse(value);
   return Number.isFinite(instant)?new Date(instant+8*3600000).toISOString().slice(0,10):"";
 }
 function renderCandidates(){
   const root=$("candidates");root.replaceChildren();const selected=[];
-  const day=$("feedDate").value;
-  const combined=[...new Map([...candidates,...searched36Kr].map(row=>[row.url,row])).values()];
-  const visible=combined.filter(row=>!day||feedDay(row.published_at)===day)
-    .sort((a,b)=>(Date.parse(b.published_at)||0)-(Date.parse(a.published_at)||0));
-  if(!visible.length)el("p",L("列表暂无匹配新闻。可点击更新查询。","No matching saved articles. Click Refresh to search."),root);
+  const visible=[...candidates].sort((a,b)=>(Date.parse(b.published_at)||0)-(Date.parse(a.published_at)||0));
+  if(!visible.length)el("p",L("暂无已收录新闻。点击更新读取近期订阅。","No saved articles. Refresh the recent RSS feed."),root);
   for(const row of visible){
     const label=el("label",null,root),check=el("input",null,label);check.type="checkbox";selected.push([check,row]);
     el("span"," "+row.title+" · "+(row.published_at||"")+" · "+(row.topic_focus==="primary"?L("主要报道对象","Main subject"):row.topic_focus==="mention"?L("文中提及","Mentioned in article"):(row.topic_focus||"")),label);
@@ -384,19 +380,12 @@ function renderCandidates(){
     });
   }
 }
-$("feedDate").onchange=renderCandidates;
 $("rss").onclick=()=>work($("rss"),async()=>{
-  const date=$("feedDate").value;
-  status(date?L("正在搜索 36 氪并核对原文日期…","Searching 36Kr and checking publisher dates…"):L("正在更新近期订阅…","Refreshing recent RSS articles…"));
-  const result=await api("feed",{date});
-  searched36Kr=date?result.rows:[];
-  if(!date)candidates=await api("candidates");
+  status(L("正在更新近期订阅…","Refreshing recent RSS articles…"));
+  const rows=await api("feed",{});
+  candidates=await api("candidates");
   renderCandidates();
-  if(!date){status("");return;}
-  const note=result.count
-    ? L("已核实 "+result.count+" 篇符合主题的文章。","Verified "+result.count+" relevant 36Kr articles.")
-    : L("本次搜索没有找到可确认属于指定日期且符合主题的文章。","No verified articles matching the date and topic were found in the public index.");
-  status(note+(result.unmatched?L(" 另有 "+result.unmatched+" 个候选未通过日期或主题核对，或原文无法读取。"," "+result.unmatched+" candidates could not be verified for the selected date and topic."):""));
+  status(L("本次 RSS 同步返回 "+rows.length+" 篇相关新闻。","The RSS refresh returned "+rows.length+" relevant articles."));
 });
 function searchText(value){return display(value).toLowerCase()}
 function renderQueue(){

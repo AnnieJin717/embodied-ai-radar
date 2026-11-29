@@ -98,13 +98,13 @@ def http_get(url, headers, *, limit, sleep=time.sleep):
     raise AssertionError("unreachable")
 
 
-def check_robots(get, *urls, robots_url=ROBOTS_URL):
-    status, headers, body = get(robots_url, {"Accept": "text/plain"}, limit=96 * 1024)
+def read_feed(state, get):
+    status, headers, body = get(ROBOTS_URL, {"Accept": "text/plain"}, limit=96 * 1024)
     if status == 200:
         rules_text = body.decode("utf-8-sig", errors="replace")
         if "html" in headers.get("Content-Type", "").lower() or rules_text.lstrip().startswith("<"):
             raise FetchError("robots.txt 返回 HTML，暂时无法确认自动访问规则。")
-        rules = RobotFileParser(robots_url)
+        rules = RobotFileParser(ROBOTS_URL)
         rules.parse(rules_text.splitlines())
         # Conservatively stop on advanced exclusions the stdlib parser may ignore.
         for line in rules_text.splitlines():
@@ -112,17 +112,15 @@ def check_robots(get, *urls, robots_url=ROBOTS_URL):
             pattern = pattern.strip()
             if name.strip().casefold() == "disallow" and any(c in pattern for c in "*$"):
                 regex = re.escape(pattern.rstrip("$")).replace(r"\*", ".*")
-                if any(re.match(regex + ("$" if pattern.endswith("$") else ""), urlsplit(url).path) for url in urls):
-                    raise FetchError("robots.txt 含可能适用于此路径 的通配排除规则。")
-        if any(not rules.can_fetch(AGENT, url) for url in urls):
-            raise FetchError("robots.txt 不允许此客户端访问请求的路径。")
+                if re.match(regex + ("$" if pattern.endswith("$") else ""), "/feed-article"):
+                    raise FetchError("robots.txt 含可能适用于此 RSS 的通配排除规则。")
+        if not rules.can_fetch(AGENT, FEED_URL):
+            raise FetchError("robots.txt 不允许此客户端访问文章 RSS。")
         if rules.crawl_delay(AGENT) or rules.request_rate(AGENT):
             raise FetchError("站点设置了限速规则，需要先配置相应间隔。")
     elif status not in {404, 410}:
         raise FetchError(f"robots.txt 返回 HTTP {status}，无法确认自动访问规则。")
 
-def read_feed(state, get):
-    check_robots(get, FEED_URL)
     request_headers = {"Accept": "application/rss+xml, application/xml, text/xml"}
     for key, header in (("etag", "If-None-Match"), ("last_modified", "If-Modified-Since")):
         if state.get("extractor_version") == EXTRACTOR_VERSION and state["feed"].get(key):
