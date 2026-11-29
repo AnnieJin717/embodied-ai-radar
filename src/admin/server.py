@@ -18,7 +18,7 @@ from src.admin import store, workflow
 from src.admin.export import snapshot
 from src.admin.config import load_project_config, configuration_status
 from src.news_36kr import FetchError, http_get, parse_feed, read_feed
-from src.news_36kr_archive import read_day
+from src.news_36kr_search import search_day
 
 PAGE = Path(__file__).with_name("index.html")
 LOGIN_PAGE = Path(__file__).with_name("login.html")
@@ -302,14 +302,17 @@ def handler_for(path, password, *, extract=workflow.extract, fetch=workflow.fetc
             if route == "/api/feed":
                 day = request.get("date")
                 if day:
-                    rows, failures = read_day(day)
+                    key = os.getenv("BRAVE_SEARCH_API_KEY", "").strip()
+                    if not key:
+                        raise FetchError("Set BRAVE_SEARCH_API_KEY in the server environment to search historical dates.")
+                    return search_day(day, key)
                 else:
                     body, _ = read_feed({"feed": {}}, http_get)
                     rows, _ = parse_feed(body)
                 with store.database(path) as db:
                     db.executemany("INSERT INTO candidates VALUES (?,?) ON CONFLICT(url) DO UPDATE SET payload=excluded.payload",
                                    [(row["url"], store.encode(row)) for row in rows])
-                return {"count": len(rows), "failures": failures} if day else rows
+                return rows
             if route == "/api/rules":
                 text, url, _ = read_article(request)
                 return {"rule_events": workflow.extract_events(

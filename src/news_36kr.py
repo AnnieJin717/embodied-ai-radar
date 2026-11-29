@@ -98,13 +98,13 @@ def http_get(url, headers, *, limit, sleep=time.sleep):
     raise AssertionError("unreachable")
 
 
-def check_robots(get, *urls):
-    status, headers, body = get(ROBOTS_URL, {"Accept": "text/plain"}, limit=96 * 1024)
+def check_robots(get, *urls, robots_url=ROBOTS_URL):
+    status, headers, body = get(robots_url, {"Accept": "text/plain"}, limit=96 * 1024)
     if status == 200:
         rules_text = body.decode("utf-8-sig", errors="replace")
         if "html" in headers.get("Content-Type", "").lower() or rules_text.lstrip().startswith("<"):
             raise FetchError("robots.txt 返回 HTML，暂时无法确认自动访问规则。")
-        rules = RobotFileParser(ROBOTS_URL)
+        rules = RobotFileParser(robots_url)
         rules.parse(rules_text.splitlines())
         # Conservatively stop on advanced exclusions the stdlib parser may ignore.
         for line in rules_text.splitlines():

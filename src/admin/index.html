@@ -343,6 +343,7 @@ function extractCurrent(){
 }
 $("run").onclick=extractCurrent;
 $("rules").onclick=()=>work($("rules"),async()=>{feedResults=null;latest=await api("rules",payload());renderResult();});
+let searched36Kr=[];
 function feedDay(value){
   const instant=Date.parse(value);
   return Number.isFinite(instant)?new Date(instant+8*3600000).toISOString().slice(0,10):"";
@@ -350,7 +351,8 @@ function feedDay(value){
 function renderCandidates(){
   const root=$("candidates");root.replaceChildren();const selected=[];
   const day=$("feedDate").value;
-  const visible=candidates.filter(row=>!day||feedDay(row.published_at)===day)
+  const combined=[...new Map([...candidates,...searched36Kr].map(row=>[row.url,row])).values()];
+  const visible=combined.filter(row=>!day||feedDay(row.published_at)===day)
     .sort((a,b)=>(Date.parse(b.published_at)||0)-(Date.parse(a.published_at)||0));
   if(!visible.length)el("p",L("列表暂无匹配新闻。可点击更新查询。","No matching saved articles. Click Refresh to search."),root);
   for(const row of visible){
@@ -385,14 +387,16 @@ function renderCandidates(){
 $("feedDate").onchange=renderCandidates;
 $("rss").onclick=()=>work($("rss"),async()=>{
   const date=$("feedDate").value;
-  status(date?L("正在查询 36 氪公开索引…","Searching the public 36Kr index…"):L("正在更新近期订阅…","Refreshing recent RSS articles…"));
+  status(date?L("正在搜索 36 氪并核对原文日期…","Searching 36Kr and checking publisher dates…"):L("正在更新近期订阅…","Refreshing recent RSS articles…"));
   const result=await api("feed",{date});
-  candidates=await api("candidates");renderCandidates();
+  searched36Kr=date?result.rows:[];
+  if(!date)candidates=await api("candidates");
+  renderCandidates();
   if(!date){status("");return;}
   const note=result.count
-    ? L("从公开索引取得 "+result.count+" 篇符合主题的文章。","Found "+result.count+" relevant articles in the public index.")
-    : L("公开索引中未找到可核实且符合主题的文章。","No verified articles matching the date and topic were found in the public index.");
-  status(note+(result.failures?L(" 部分页面暂时无法读取。"," Some pages could not be read."):""));
+    ? L("已核实 "+result.count+" 篇符合主题的文章。","Verified "+result.count+" relevant 36Kr articles.")
+    : L("本次搜索没有找到可确认属于指定日期且符合主题的文章。","No verified articles matching the date and topic were found in the public index.");
+  status(note+(result.unmatched?L(" 另有 "+result.unmatched+" 个候选未通过日期或主题核对，或原文无法读取。"," "+result.unmatched+" candidates could not be verified for the selected date and topic."):""));
 });
 function searchText(value){return display(value).toLowerCase()}
 function renderQueue(){

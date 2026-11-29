@@ -76,13 +76,18 @@ def make_row(url, title, description, published, target):
             "keywords": labels, "topic_focus": "primary" if any(word in title.casefold() for word in labels) else "mention"}
 
 
-def read_day(value, get=http_get):
+def parse_day(value):
     try:
         target = date.fromisoformat(value)
     except (TypeError, ValueError) as exc:
         raise FetchError("Choose a valid publication date.") from exc
     if value != target.isoformat() or target > datetime.now(BEIJING).date():
         raise FetchError("Choose today or an earlier publication date.")
+    return target
+
+
+def read_day(value, get=http_get):
+    target = parse_day(value)
 
     def xml(url):
         status, _, raw = get(url, {"Accept": "application/xml, text/xml"}, limit=8 * 1024 * 1024)
