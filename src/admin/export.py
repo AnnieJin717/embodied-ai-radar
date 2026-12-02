@@ -5,22 +5,25 @@ from uuid import NAMESPACE_URL, uuid5
 from zipfile import ZIP_DEFLATED, ZipFile
 
 from src.admin.store import DATA, companies, encode
+from src.normalize import clean, iso_date
 from src.supabase_client import TABLES
 from src.validate import SCHEMA, payload_digest, schema_errors
 
 COMPANY_FIELDS = SCHEMA["$defs"]["company"]["properties"]
 ARRAYS = {key for key, spec in COMPANY_FIELDS.items() if spec.get("type") == "array"}
+DATE_FIELDS = {"founded_date", "compiled_date", "latest_funding_disclosure_date"}
 
 
-def date_value(value):
-    if isinstance(value, dict) or value is None:
-        return value
-    for precision, width in (("day", 10), ("month", 7), ("year", 4)):
-        if isinstance(value, str) and len(value) == width:
-            candidate = {"value": value, "precision": precision}
-            if not schema_errors(candidate, "partial_date"):
-                return candidate
-    return None
+def date_value(value, company_name, field):
+    if clean(value) is None:
+        return None
+    candidate = value if isinstance(value, dict) else iso_date(value)
+    if candidate is None or schema_errors(candidate, "partial_date"):
+        raise ValueError(
+            f'Snapshot export: "{company_name}" has an invalid date in {field}. '
+            "Enter YYYY-MM-DD, YYYY-MM or YYYY in the company profile, or clear the field if the date is unknown."
+        )
+    return candidate
 
 
 def snapshot(db):
@@ -34,8 +37,8 @@ def snapshot(db):
             if field in ARRAYS:
                 value = value if isinstance(value, list) else [str(value)] if value else []
                 value = [str(item) for item in value if item]
-            elif field == "founded_date":
-                value = date_value(value)
+            elif field in DATE_FIELDS:
+                value = date_value(value, entry["name"], field)
             elif field == "funding_history" and isinstance(value, list):
                 value = "\n".join(str(item) for item in value) or None
             elif field != "provenance" and value is not None and not isinstance(value, (dict, str)):
