@@ -8,7 +8,7 @@ from uuid import UUID
 from dotenv import dotenv_values
 from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 
 from ..pipeline import ROOT
@@ -22,6 +22,7 @@ from .reference import reference_router
 from .taxonomy_service import key
 
 FRONTEND = ROOT / "frontend"
+BLUE_CLIENT = "https://embodied-ai-radar-user.onrender.com/"
 
 
 def create_app(config=None, repository=None, *, radar_collect=collect, integration=None):
@@ -99,12 +100,18 @@ def create_app(config=None, repository=None, *, radar_collect=collect, integrati
     def recommendations(request: Request, body: RecommendationRequest):
         return service(request).recommend(body)
 
+    use_blue_client = integration is not None and config.get("RENDER") == "true"
+
     @app.get("/", include_in_schema=False)
     def index():
+        if use_blue_client:
+            return RedirectResponse(BLUE_CLIENT)
         return FileResponse(FRONTEND / "radar.html", headers={"Cache-Control": "no-store"})
 
     @app.get("/company-matching", include_in_schema=False)
     def company_matching():
+        if use_blue_client:
+            return RedirectResponse(BLUE_CLIENT + "#/match")
         return FileResponse(FRONTEND / "index.html")
 
     app.mount("/demo-assets", StaticFiles(directory=FRONTEND), name="demo-assets")
