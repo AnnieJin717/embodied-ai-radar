@@ -125,7 +125,7 @@ footer .notice:empty{display:none}
 <section id="queueView" hidden><h2 data-i="待复核|Review queue"></h2>
 <input id="queueSearch" type="search"><div id="queue"></div></section>
 <section id="publishView" hidden><h2 data-i="发布管理|Publishing"></h2>
-<div class="controls"><a href="/" target="_blank" data-i="打开客户当前页面|View live client"></a> · <a href="/admin/api/backup" download data-i="备份完整数据库|Download database backup"></a></div>
+<div class="controls"><a href="https://embodied-ai-radar-user.onrender.com/" target="_blank" rel="noopener noreferrer" data-i="打开客户当前页面|View live client"></a> · <a href="https://embodied-ai-radar-user.onrender.com/#/news" target="_blank" rel="noopener noreferrer" data-i="查看每日融资快讯|View daily briefing"></a> · <a href="/admin/api/backup" download data-i="备份完整数据库|Download database backup"></a></div>
 <div class="controls"><input id="newName" maxlength="180"><button id="newCompany" data-i="新建内部公司|Create internal company"></button></div>
 <label><span data-i="选择公司|Select company"></span> <select id="pubCompany"></select></label><div id="pubEditor"></div>
 <div id="cart"></div></section>
@@ -700,7 +700,11 @@ async function editPublication(){
     badge.className="diff-tag "+(input.checked?"diff-added":"diff-removed");
   });
  }
- for(const [id,event] of Object.entries(s.events))checkbox(event.summary,id,s.live?.events.some(e=>e.type===event.type&&e.url===event.url&&e.summary===event.summary),events);
+ for(const [id,event] of Object.entries(s.events)){
+  const label=[eventLabel(event.type),event.summary,feedDay(event.published_at)].filter(Boolean).join(" · ");
+  checkbox(label,id,s.live?.events.some(e=>e.type===event.type&&e.url===event.url&&e.summary===event.summary),events);
+  safeLink(events.at(-1)[0].parentElement,event.url);
+ }
  async function stage(withdraw,restore=null){
   const change={id:cid,draft:s.draft,revision:s.revision,withdraw,restore,fields:checks.filter(([c])=>c.checked).map(([,v])=>v),events:events.filter(([c])=>c.checked).map(([,v])=>v)};
   const [row]=await api("publication/preview",{changes:[change]});
@@ -743,6 +747,10 @@ function renderPublicationDiff(container,before,after){
 function renderBasket(){
  const root=$("cart");root.replaceChildren();if(!basket.size)return;
  el("h3",L("本次发布预览","Publication preview"),root);
+ const eventCount=[...basket.values()].reduce((total,item)=>total+(item.row?.events.length||0),0);
+ el("p",eventCount
+   ?L("本批发布版本含 "+eventCount+" 条公开动态。","The editions in this batch contain "+eventCount+" public updates.")
+   :L("本批包含 0 条公开动态。如要发布快讯，请勾选动态后重新加入预览。","This batch contains no public updates. Select an event and add the company to the preview again to publish a briefing item."),root);
  for(const [id,item] of basket){
   const box=el("article",null,root);el("h3",item.name,box);
   renderPublicationDiff(box,item.before,item.row);
@@ -752,7 +760,10 @@ function renderBasket(){
  }
  btn(root,L("确认发布本次改动","Publish these changes"),async()=>{
   await api("publication/apply",{changes:[...basket.values()].map(x=>x.change)});
-  basket.clear();await loadPublishing();status(L("已发布。刷新客户页面查看。","Published. Refresh the client to see the changes."));
+  basket.clear();await loadPublishing();
+  status(eventCount
+    ?L("已发布。打开「查看每日融资快讯」并刷新，按报道日期核对。","Published. Refresh the daily briefing and check the reporting date.")
+    :L("已发布。本批包含 0 条公开动态。","Published. This batch contains no public updates."));
  });
 }
 let scheduleRuns=[];
