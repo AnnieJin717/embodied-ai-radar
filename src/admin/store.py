@@ -119,9 +119,9 @@ def save_company(db, row, changes, actor, source, url=None):
     company.setdefault("id", str(uuid4()))
     sources = company.setdefault("admin_sources", {}).copy()
     for field, value in changes.items():
-        if field not in FIELDS or not isinstance(value, (str, list, int, float, type(None))):
+        if (field not in FIELDS and not (source == "user" and field == "primary_tracks")) or not isinstance(value, (str, list, int, float, type(None))):
             raise ValueError("Invalid company field.")
-        if field == "funding_history" and value and source == "ai":
+        if field == "funding_history" and value and source in {"ai", "user"}:
             before = company.get(field) or []
             before = before if isinstance(before, list) else [before]
             after = value if isinstance(value, list) else [value]
@@ -189,7 +189,13 @@ def decide(db, request, actor):
         raise ValueError("Review fields must come from this extraction.")
     if company is None:
         changes.setdefault("name", subject["name"])
-    saved = save_company(db, company, changes, actor, "ai", payload["url"])
+    source = "user" if payload.get("origin") == "user" else "ai"
+    if source == "user":
+        if subject.get("target") and selection != subject["target"]:
+            raise ValueError("请按原公司复核补充情报。")
+        if company is not None and not changes:
+            raise ValueError("请至少勾选一个要写入的字段。")
+    saved = save_company(db, company, changes, actor, source, payload["url"])
     for event_index in set(request.get("events", [])):
         if not isinstance(event_index, int) or not 0 <= event_index < len(subject["events"]):
             raise ValueError("Invalid event selection.")

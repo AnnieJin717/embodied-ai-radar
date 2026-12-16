@@ -303,6 +303,9 @@ def handler_for(path, password, *, extract=workflow.extract, fetch=workflow.fetc
                 return {"text": text, "url": url, "published_at": published, "characters": len(text)}
             if route == "/api/feed":
                 return rss_schedule.collect(path)
+            if route == "/api/sync-submissions":
+                from .submissions import sync
+                return sync(path, request.get("after", 0))
             if route == "/api/rules":
                 text, url, _ = read_article(request)
                 return {"rule_events": workflow.extract_events(

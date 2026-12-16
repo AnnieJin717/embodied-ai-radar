@@ -123,6 +123,15 @@ footer .notice:empty{display:none}
 </div>
 <details><summary data-i="选择公司列表显示字段|Choose company columns"></summary><div id="columns" class="controls"></div></details><div id="filters" class="controls filters"></div><div id="activeFilters" class="controls filter-chips"></div><div id="companyList" class="table"></div><div id="companyPagination" class="controls"></div><div id="detail"></div></section>
 <section id="queueView" hidden><h2 data-i="待复核|Review queue"></h2>
+<div class="controls">
+<select id="queueSource" aria-label="复核来源">
+<option value="all" data-i="全部来源|All sources"></option>
+<option value="user" data-i="用户上传|User submissions"></option>
+<option value="news" data-i="新闻抽取|News extraction"></option>
+</select>
+<button id="syncUsers" data-i="同步用户上传|Sync submissions"></button>
+<span id="syncReport" role="status"></span>
+</div>
 <input id="queueSearch" type="search"><div id="queue"></div></section>
 <section id="publishView" hidden><h2 data-i="发布管理|Publishing"></h2>
 <div class="controls"><a href="https://embodied-ai-radar-user.onrender.com/" target="_blank" rel="noopener noreferrer" data-i="打开客户当前页面|View live client"></a> · <a href="https://embodied-ai-radar-user.onrender.com/#/news" target="_blank" rel="noopener noreferrer" data-i="查看每日融资快讯|View daily briefing"></a> · <a href="/admin/api/backup" download data-i="备份完整数据库|Download database backup"></a></div>
@@ -327,11 +336,21 @@ function fieldTable(parent){const wrap=el("div",null,parent);wrap.className="tab
 function header(table,labels){const row=el("tr",null,el("thead",null,table));for(const label of labels)el("th",label,row)}
 function card(parent,data,subject,index,after){
   const box=el("article",null,parent);el("h2",subject.name,box);safeLink(box,data.url);
-  const current=companies.find(c=>c.name===subject.name || (c.aliases||[]).includes(subject.name));
+  if(data.origin==="user"){
+    el("strong",subject.target?L("用户上传 · 补充公司","User submission · Update"):L("用户上传 · 新公司","User submission · New company"),box);
+    if(subject.notes)el("p",L("用户备注 · ","Notes · ")+subject.notes,box);
+  }
+  const current=subject.target ? companies.find(c=>c.id===subject.target) :
+    companies.find(c=>c.name===subject.name || (c.aliases||[]).includes(subject.name));
   const picker=el("select",null,el("label",L("合并到公司 ","Merge into "),box));
   el("option",L("按公司名或别名自动匹配","Match company name or alias"),picker).value="";
   el("option",L("新建公司","Create company"),picker).value="new";
   for(const company of companies)el("option",company.name,picker).value=company.id;
+  if(subject.target){
+    picker.value=subject.target;
+    picker.disabled=true;
+    if(!current)el("p",L("原公司暂不可用，请核对。","Original company unavailable."),box);
+  }
   const table=fieldTable(box), fields={};header(table,[L("保留","Accept"),L("字段","Field"),L("提取值","Extracted value"),L("现值","Current value"),L("原文依据","Evidence")]);
   for(const [key,entry] of Object.entries(subject.fields)){
     const row=el("tr",null,table);if(!entry.verified_quote||entry.custom)row.className="review";
@@ -519,14 +538,52 @@ $("rss").onclick=()=>work($("rss"),async()=>{
   status(L("本次 RSS 同步返回 "+rows.length+" 篇相关新闻。","The RSS refresh returned "+rows.length+" relevant articles."));
 });
 function searchText(value){return display(value).toLowerCase()}
+function renderQueueItem(root,row,query){
+    const s=row.payload.subjects[row.subject_index];
+    const source=$("queueSource").value;
+    if(source!=="all" && source!==(row.payload.origin||"news"))return;
+    if(query&&![s.name,row.payload.url,...Object.keys(s.fields),...Object.keys(s.fields).map(nameOf)].some(v=>searchText(v).includes(query)))return;
+    card(root,{...row.payload,id:row.id,revision:row.revision},s,row.subject_index,async()=>{queue=await api("queue");renderQueue()});}
 function renderQueue(){
   const root=$("queue");root.replaceChildren();const query=$("queueSearch").value.trim().toLowerCase();
-  for(const row of queue){const s=row.payload.subjects[row.subject_index];
-    if(query&&![s.name,row.payload.url,...Object.keys(s.fields),...Object.keys(s.fields).map(nameOf)].some(v=>searchText(v).includes(query)))continue;
-    card(root,{...row.payload,id:row.id,revision:row.revision},s,row.subject_index,async()=>{queue=await api("queue");renderQueue()});}
+  for(const row of queue)renderQueueItem(root,row,query);
   if(!root.children.length)el("p",L("没有待复核结果","No pending results"),root);
 }
 $("queueSearch").oninput=renderQueue;
+$("queueSource").onchange=renderQueue;
+async function syncSubmissions(){
+  const button=$("syncUsers"), report=$("syncReport");
+  if(button.disabled)return;
+  button.disabled=true;
+  report.textContent=L("正在同步…","Syncing…");
+  let after=0, added=0;
+  try{
+    do{
+      const page=await api("sync-submissions",{after});
+      after=page.next;
+      added+=page.added;
+    }while(after!==null);
+    if(view==="queueView"){
+      const updated=await api("queue");
+      const existing=new Set(queue.map(row=>row.id));
+      const incoming=updated.filter(row=>row.payload.origin==="user" && !existing.has(row.id));
+      if(view==="queueView" && incoming.length){
+        queue.unshift(...incoming);
+        const root=$("queue"), fragment=document.createDocumentFragment();
+        const query=$("queueSearch").value.trim().toLowerCase();
+        for(const row of incoming)renderQueueItem(fragment,row,query);
+        if(fragment.childElementCount){
+          if(!root.querySelector("article"))root.replaceChildren();
+          root.prepend(fragment);
+        }
+      }
+    }
+    report.textContent=L("已同步 · 新增 "+added+" 条","Synced · "+added+" new");
+  }catch(error){
+    report.textContent=L("同步未完成 · ","Sync incomplete · ")+error.message;
+  }finally{button.disabled=false;}
+}
+$("syncUsers").onclick=syncSubmissions;
 function values(v){return (Array.isArray(v)?v:[v]).filter(x=>typeof x==="string"&&x);}
 const companyFacets=["primary_tracks","sub_tracks","application_scenarios","technology_routes","funding_stage","_source"];
 const companyParams=new URLSearchParams(location.search);
@@ -645,7 +702,7 @@ async function openView(next){
   if(view==="publishView")await loadPublishing();
   if(view==="extraction"){candidates=await api("candidates");renderCandidates();}
   if(view==="companyView"){renderColumns();renderFilters();renderCompanies();}
-  if(view==="queueView"){queue=await api("queue");renderQueue();}
+  if(view==="queueView"){queue=await api("queue");renderQueue();syncSubmissions();}
 }
 $("extractTab").onclick=()=>work($("extractTab"),()=>openView("extraction"));
 $("companiesTab").onclick=()=>work($("companiesTab"),()=>openView("companyView"));
